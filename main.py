@@ -13,6 +13,19 @@ class Job:
     is_applied: bool = False
 
 
+JobKey = tuple[str, str, str]
+
+
+def add_job(jobs: dict[JobKey, Job], job: Job) -> bool:
+    """重复录入时保留原岗位，包括薪资和投递状态。"""
+    key: JobKey = (job.company_name, job.job_name, job.city)
+    if key in jobs:
+        return False
+
+    jobs[key] = job
+    return True
+
+
 def format_job(job: Job) -> str:
     #将岗位转成展示文本，保留原始数值和布尔值。
     status: str = "已投递" if job.is_applied else "未投递"
@@ -67,8 +80,15 @@ def input_job() -> Job:
 
 
 if __name__ == "__main__":
-    jobs: list[Job] = []
-    job: Job = input_job()
-    jobs.append(job)
-    print("岗位添加成功！")
-    print_jobs(jobs)
+    jobs: dict[JobKey, Job] = {}
+    while True:
+        job: Job = input_job()
+        if add_job(jobs, job):
+            print("岗位添加成功！")
+        else:
+            print("岗位已存在，保留原记录。")
+
+        if input("继续录入？输入 y 继续，回车结束：").strip().lower() != "y":
+            break
+
+    print_jobs(list(jobs.values()))
